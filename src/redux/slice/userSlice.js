@@ -2,10 +2,8 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import {
     getOwnerDetails,
     approveOwner,
-    // updateOwner,
+    updateOwner,
     deleteOwner,
-    // createOwner,
-    // getAllOwners,
     getAllOwnersData
 } from "api/services/userService";
 
@@ -100,27 +98,6 @@ const userSlice = createSlice({
                 state.success = false;
             })
 
-            // Create Owner
-            // .addCase(createNewOwner.pending, (state) => {
-            //     state.loading = true;
-            //     state.error = null;
-            //     state.success = false;
-            // })
-            // .addCase(createNewOwner.fulfilled, (state, action) => {
-            //     state.loading = false;
-            //     state.success = true;
-            //     state.error = null;
-            //     const newOwner = action.payload?.data || action.payload;
-            //     if (newOwner) {
-            //         state.owners = [newOwner, ...state.owners];
-            //     }
-            // })
-            // .addCase(createNewOwner.rejected, (state, action) => {
-            //     state.loading = false;
-            //     state.error = action.payload;
-            //     state.success = false;
-            // })
-
             // Update Owner
             .addCase(updateOwnerData.pending, (state) => {
                 state.loading = true;
@@ -147,29 +124,29 @@ const userSlice = createSlice({
                 state.success = false;
             })
 
-            // Delete Owner
-            // .addCase(deleteOwnerData.pending, (state) => {
-            //     state.loading = true;
-            //     state.error = null;
-            //     state.success = false;
-            // })
-            // .addCase(deleteOwnerData.fulfilled, (state, action) => {
-            //     state.loading = false;
-            //     state.success = true;
-            //     state.error = null;
-            //     const deletedId = action.payload?.data?._id || action.payload?._id || action.meta?.arg?.id || action.meta?.arg;
-            //     if (deletedId) {
-            //         state.owners = state.owners.filter(owner => owner._id !== deletedId);
-            //         if (state.selectedOwner?._id === deletedId) {
-            //             state.selectedOwner = null;
-            //         }
-            //     }
-            // })
-            // .addCase(deleteOwnerData.rejected, (state, action) => {
-            //     state.loading = false;
-            //     state.error = action.payload;
-            //     state.success = false;
-            // })
+        // Delete Owner
+        // .addCase(deleteOwnerData.pending, (state) => {
+        //     state.loading = true;
+        //     state.error = null;
+        //     state.success = false;
+        // })
+        // .addCase(deleteOwnerData.fulfilled, (state, action) => {
+        //     state.loading = false;
+        //     state.success = true;
+        //     state.error = null;
+        //     const deletedId = action.payload?.data?._id || action.payload?._id || action.meta?.arg?.id || action.meta?.arg;
+        //     if (deletedId) {
+        //         state.owners = state.owners.filter(owner => owner._id !== deletedId);
+        //         if (state.selectedOwner?._id === deletedId) {
+        //             state.selectedOwner = null;
+        //         }
+        //     }
+        // })
+        // .addCase(deleteOwnerData.rejected, (state, action) => {
+        //     state.loading = false;
+        //     state.error = action.payload;
+        //     state.success = false;
+        // })
     }
 });
 
@@ -221,10 +198,8 @@ export const deleteOwnerData = createAsyncThunk(
     "USER/DELETE_OWNER",
     async (payload, { rejectWithValue, dispatch, getState }) => {
         try {
-            // Accept either an id or an object: { id, page, limit }
             const { id, page: p, limit: l } = (payload && typeof payload === 'object' && payload.id) ? payload : { id: payload };
             const response = await deleteOwner(id);
-            // Re-fetch owners using provided pagination or fall back to state
             const statePagination = getState().user?.pagination || { page: 1, limit: 10 };
             const page = typeof p !== 'undefined' ? p : statePagination.page;
             const limit = typeof l !== 'undefined' ? l : statePagination.limit;
@@ -302,16 +277,21 @@ export const approveMultipleOwners = createAsyncThunk(
 
 export const updateOwnerData = createAsyncThunk(
     "USER/UPDATE_OWNER",
-    async ({ id, data }, { rejectWithValue }) => {
+    async ({ id, data }, { rejectWithValue, dispatch, getState }) => {
         try {
             const response = await updateOwner(id, data);
+
+            // Re-fetch owners using current pagination state
+            const statePagination = getState().user?.pagination || { page: 1, limit: 10 };
+            const { page, limit } = statePagination;
+            dispatch(fetchAllOwners({ page, limit }));
+
             return response;
         } catch (error) {
             return rejectWithValue(error.response?.data || error.message);
         }
     }
 );
-
 
 
 

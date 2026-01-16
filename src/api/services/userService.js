@@ -10,8 +10,12 @@ export const getAllOwnersData = async (page = 1, limit = 10) => {
 
 // Get owner details by ID
 export const getOwnerDetails = async (id) => {
-    const response = await axiosInstance.get(`/owner/${id}`);
-    return response.data;
+    try {
+        const response = await axiosInstance.get(`/owner/${id}`);
+        return response.data;
+    } catch (error) {
+        throw error;
+    }
 }
 
 // Approve owner
@@ -31,11 +35,9 @@ export const deleteOwner = async (id) => {
 
 // Update owner
 export const updateOwner = async (id, data) => {
-    console.log(id, data, "update in service")
     const response = await axiosInstance.put(`/owner/${id}`, data);
-    console.log(response.data, "response in service")
     return response.data;
-}
+};
 
 
 // // Create new owner
