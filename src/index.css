@@ -1,0 +1,2 @@
+/* Global base styles are now handled by Tailwind in src/styles/tailwind.css.
+   This file is intentionally minimal to avoid importing the Tailwind JS package as CSS. */
